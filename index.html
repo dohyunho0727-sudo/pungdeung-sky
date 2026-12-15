@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>풍등 하늘</title>
+<meta name="description" content="친구의 하늘에 풍등 편지를 띄워 주세요. 풍등은 1월 1일에 공개돼요.">
+<meta property="og:title" content="풍등 하늘">
+<meta property="og:description" content="내 하늘에 풍등 편지를 띄워 주세요. 1월 1일에 공개돼요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AE%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#12142e;--card:#242858;--card2:#343a78;--soft:#b9bde8;--gold:#f0d28c;--red:#c9605a;--ink:#3a2a10}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{color:#fff;font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+[hidden]{display:none!important}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
+.app{position:relative;display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;overflow:hidden;padding-top:env(safe-area-inset-top)}
+header{position:relative;z-index:3;padding:14px 56px 4px;text-align:center}
+h1{margin:0;font-size:27px;font-weight:900;word-break:keep-all}
+.badge{display:inline-block;margin-top:6px;padding:4px 13px;border-radius:999px;background:var(--card);font-size:14px;color:var(--soft)}
+#cd{display:inline-block;margin:8px 0 0;padding:6px 14px;border-radius:999px;background:var(--red);font-size:15px;font-weight:800}
+#shr{position:absolute;right:14px;top:14px;width:38px;height:38px;border:0;border-radius:50%;background:var(--card);font-size:18px;cursor:pointer}
+
+/* 하늘 */
+#field{position:relative;flex:1;overflow:hidden}
+.moon{position:absolute;right:22px;top:4px;width:44px;height:44px;border-radius:50%;background:#ffe9a6}
+.moon::after{content:"";position:absolute;left:11px;top:11px;width:9px;height:9px;border-radius:50%;background:#f1d57f;box-shadow:15px 11px 0 -2px #f1d57f}
+.cl{position:absolute;height:22px;width:84px;border-radius:999px;background:#1a1d4b}
+.cl::before{content:"";position:absolute;left:16px;top:-13px;width:36px;height:36px;border-radius:50%;background:#1a1d4b}
+.hill{position:absolute;bottom:-46px;height:110px;border-radius:50%}
+.sp{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:.95}}
+#lays{position:absolute;inset:0;z-index:2}
+.ln{position:absolute;width:66px;padding:0;border:0;background:none;color:#fff;cursor:pointer;text-align:center}
+.ln.in{animation:rin 1.8s ease-out}
+@keyframes rin{from{transform:translateY(70vh);opacity:0}to{transform:none;opacity:1}}
+.nm{display:block;margin:9px auto 0;max-width:66px;padding:1px 7px;border-radius:999px;background:rgba(8,9,25,.65);font-size:11px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msgb{position:absolute;left:0;right:0;z-index:1;padding:0 26px;text-align:center;color:var(--soft);font-size:15px;line-height:1.8}
+#tip{position:absolute;left:0;right:0;bottom:10px;z-index:4;min-height:1.5em;padding:0 16px;text-align:center;font-size:15px;color:var(--gold)}
+
+/* 풍등 */
+.lt{position:relative;display:block;width:46px;height:61px;margin:4px auto 0;animation:bob 4s ease-in-out infinite}
+.lt svg{display:block;width:100%;height:100%;overflow:visible}
+.lt .art{position:absolute;left:17%;top:12%;width:66%;height:66%;background-size:100% 100%;background-repeat:no-repeat}
+.fl{animation:fk 1.4s ease-in-out infinite}
+@keyframes fk{50%{opacity:.65}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.sealed svg{filter:brightness(.5) saturate(.4)}
+.sealed .fl,.sealed .gl{display:none}
+.lt.pv{width:150px;height:200px;margin:0;animation:none}
+.pv canvas{position:absolute;left:17%;top:12%;width:66%;height:66%;touch-action:none;cursor:crosshair}
+
+/* 버튼 */
+.bar{position:relative;z-index:3;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+.btn{flex:1;padding:14px 8px;border:0;border-radius:999px;background:var(--gold);color:var(--ink);font-size:16px;font-weight:800;cursor:pointer}
+.btn.sec{background:var(--card2);color:#fff}
+.btn.line{background:transparent;color:var(--gold);border:2px solid var(--gold)}
+
+/* 모달 */
+.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,6,20,.78)}
+.sheet{width:100%;max-width:480px;max-height:92dvh;overflow:auto;padding:20px 20px calc(20px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--card)}
+.sheet h2{margin:0 0 4px;font-size:21px}
+.sheet .s2{margin:0 0 14px;font-size:14px;color:var(--soft);line-height:1.6}
+.row{margin-bottom:14px}
+label,.lb{display:block;margin:0 0 6px;font-size:14px;color:var(--soft)}
+input,textarea{width:100%;font:inherit;font-size:16px;line-height:1.6;color:#fff;background:var(--bg);border:2px solid transparent;border-radius:14px;padding:10px 13px}
+textarea{min-height:120px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#7b80c9}
+.cnt{margin-top:3px;text-align:right;font-size:12px;color:#7b80c9}
+.pal{display:flex;gap:10px;flex-wrap:wrap}
+.pal button{width:38px;height:38px;border-radius:50%;border:3px solid transparent;background:var(--c);cursor:pointer;padding:0}
+.pal button[aria-pressed="true"]{border-color:#fff;transform:scale(1.12)}
+.draw{display:flex;gap:16px;align-items:center}
+.tools{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.acts{display:flex;gap:10px;margin-top:6px}
+.err{min-height:1.3em;margin:8px 0 0;font-size:14px;color:#ff9a8f}
+.note{margin:10px 0 0;font-size:13px;line-height:1.6;color:#9aa0ee}
+.lk{margin-bottom:12px}
+.lk input{font-size:13px;margin-bottom:8px}
+.lk b{display:block;margin-bottom:4px;font-size:14px}
+.paper{padding:20px;border-radius:18px;background:#fff8e1;color:#3a2a10}
+.paper .to{margin:0 0 10px;font-size:17px;font-weight:800}
+.paper .tx{margin:0;font-size:17px;line-height:1.85;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+
+@media (prefers-reduced-motion:reduce){.lt,.sp,.ln.in,.fl{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="app">
+  <header>
+    <h1 id="title">풍등 하늘 🏮</h1>
+    <button id="shr" type="button" aria-label="하늘 링크 공유" hidden>🔗</button>
+    <span class="badge" id="badge"></span><br>
+    <span id="cd" hidden></span>
+  </header>
+
+  <div id="field">
+    <div class="moon"></div>
+    <div class="cl" style="left:8%;top:20%"></div>
+    <div class="cl" style="right:6%;top:60%;transform:scale(.8)"></div>
+    <div class="hill" style="left:-20%;width:90%;background:#0b0c24"></div>
+    <div class="hill" style="right:-25%;width:95%;bottom:-60px;background:#080919"></div>
+    <div id="lays"></div>
+    <div class="msgb" id="msgb"></div>
+    <div id="tip" aria-live="polite"></div>
+  </div>
+
+  <div class="bar">
+    <button class="btn" id="b1" type="button">편지쓰기</button>
+    <button class="btn sec" id="b2" type="button">나도 편지받기</button>
+  </div>
+</div>
+
+<!-- 편지쓰기 -->
+<div class="ov" id="wm" hidden>
+  <div class="sheet">
+    <h2>풍등 편지 쓰기</h2>
+    <p class="s2" id="wTo"></p>
+    <div class="row"><label for="wn">내 이름 (비우면 익명)</label><input id="wn" maxlength="8" placeholder="별명을 지어도 좋아요" autocomplete="off"></div>
+    <div class="row"><label for="wb">편지</label><textarea id="wb" maxlength="300" placeholder="올해 고마웠던 일, 새해에 하고 싶은 말을 적어요"></textarea><div class="cnt"><span id="wc">0</span> / 300</div></div>
+    <div class="row"><span class="lb" id="l1">풍등 색</span><div class="pal" id="palC" role="group" aria-labelledby="l1"></div></div>
+    <div class="row"><span class="lb">풍등에 그림 그리기 (안 그려도 돼요)</span>
+      <div class="draw">
+        <div id="cvw" class="lt pv"><canvas id="cv" width="90" height="120" aria-label="풍등 그림판"></canvas></div>
+        <div class="tools"><div class="pal" id="palP" style="flex-direction:column"></div><button class="btn line" id="clr" type="button" style="flex:none;padding:8px 14px;font-size:14px">지우기</button></div>
+      </div></div>
+    <p class="note">편지는 받는 사람만 읽을 수 있고, 1월 1일에 공개돼요. 이름과 그림은 하늘에 보여요.</p>
+    <div class="acts"><button class="btn sec" data-close type="button">닫기</button><button class="btn" id="send" type="button">풍등 띄우기</button></div>
+    <p class="err" id="werr" role="alert"></p>
+  </div>
+</div>
+
+<!-- 나도 편지받기 -->
+<div class="ov" id="cm" hidden>
+  <div class="sheet">
+    <h2>내 하늘 만들기</h2>
+    <p class="s2">이름을 쓰면 "OOO님의 하늘"이 만들어져요. 링크를 스토리에 올리면 친구들이 풍등 편지를 띄워 줘요.</p>
+    <div class="row"><label for="mn">내 이름</label><input id="mn" maxlength="12" placeholder="민지" autocomplete="off"></div>
+    <div class="acts"><button class="btn sec" data-close type="button">닫기</button><button class="btn" id="mk" type="button">하늘 만들기</button></div>
+    <p class="err" id="cerr" role="alert"></p>
+  </div>
+</div>
+
+<!-- 만들기 완료 -->
+<div class="ov" id="rm" hidden>
+  <div class="sheet">
+    <h2>하늘이 만들어졌어요</h2>
+    <p class="s2">링크가 두 개 있어요. 꼭 구분해서 써 주세요.</p>
+    <div class="lk"><b>친구에게 보여줄 링크 (스토리에 올려요)</b><input id="pubL" readonly><button class="btn" id="cpP" type="button" style="width:100%">복사</button></div>
+    <div class="lk"><b>나만 쓰는 링크 (편지 읽기용)</b><input id="ownL" readonly><button class="btn line" id="cpO" type="button" style="width:100%">복사</button></div>
+    <p class="note">나만 쓰는 링크로 들어가야 1월 1일에 편지를 읽을 수 있어요. 잃어버리면 다시 찾을 수 없으니 메모장이나 나에게 보내기로 저장해 두세요.</p>
+    <div class="acts"><button class="btn" id="goSky" type="button">내 하늘 보기</button></div>
+  </div>
+</div>
+
+<!-- 편지 읽기 -->
+<div class="ov" id="lm" hidden>
+  <div class="sheet">
+    <div class="paper"><p class="to" id="lmTo"></p><p class="tx" id="lmTx"></p></div>
+    <div class="acts"><button class="btn sec" data-close type="button">닫기</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  /* Supabase 설정 (비워두면 미리보기 모드: 이 기기에서만 동작) */
+  var CFG={url:"",key:""};
+  var live=!!(CFG.url&&CFG.key);
+  var REVEAL=Date.parse("2027-01-01T00:00:00+09:00");
+  var COL={cream:"#fbf4e2",yellow:"#f1e2b3",orange:"#f0cfa8",red:"#e6b3a8",pink:"#ebc4cf",blue:"#c6d9e6"};
+  var PEN=["#4a2c12","#c75a50","#4b6fd0","#4f8f6a"];
+  var MAX=25,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var test=/[#&]test=1/.test(location.hash);
+  var st={id:"",name:"",key:"",list:[],total:-1,bodies:{},timer:0,cdT:0,color:"cream",pen:PEN[0],pub:"",own:"",reveal:test&&!live?0:REVEAL,off:0};
+
+  function str(v,n){return (typeof v==="string"?v:"").slice(0,n)}
+  function rid(){var a=new Uint8Array(8);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return (x%36).toString(36)}).join("")}
+  function rnd(n){var r=Math.sin(n*12.9898)*43758.5453;return r-Math.floor(r)}
+  function locked(){return Date.now()+st.off<st.reveal}
+  function copy(t,btn){
+    var o=btn.textContent;
+    function ok(){btn.textContent="복사했어요";setTimeout(function(){btn.textContent=o},1600)}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){});
+    else{var i=document.createElement("input");i.value=t;document.body.appendChild(i);i.select();document.execCommand("copy");i.remove();ok()}
+  }
+  document.querySelectorAll("[data-close]").forEach(function(b){b.addEventListener("click",function(){b.closest(".ov").hidden=true})});
+  document.querySelectorAll(".ov").forEach(function(o){o.addEventListener("click",function(e){if(e.target===o)o.hidden=true})});
+
+  for(var i=0;i<24;i++){var s=document.createElement("span");s.className="sp";s.style.left=Math.random()*100+"%";s.style.top=Math.random()*70+"%";s.style.animationDelay=(-Math.random()*3)+"s";$("#field").insertBefore(s,$("#lays"))}
+
+  /* ---------- 풍등 모양 ---------- */
+  var SVGP='<svg viewBox="0 0 60 80" aria-hidden="true"><circle class="gl" cx="30" cy="71" r="10" fill="#ffe3a0" opacity=".3"/>'
+    +'<path d="M10 12Q30 3 50 12L46 62Q30 69 14 62Z" style="fill:var(--c)" stroke="#cdb98a" stroke-width="1"/>'
+    +'<path d="M30 7V66M20 9Q16 38 19 64M40 9Q44 38 41 64" fill="none" stroke="#9c8458" stroke-opacity=".4" stroke-width="1.3"/>'
+    +'<path d="M11 28Q30 33 49 28M12 46Q30 51 48 46" fill="none" stroke="#9c8458" stroke-opacity=".3" stroke-width="1"/>'
+    +'<rect x="14" y="62" width="32" height="5" rx="2" fill="#9c8458" opacity=".55"/><rect x="22" y="2" width="16" height="6" rx="3" fill="#cdb98a"/>'
+    +'<circle class="fl" cx="30" cy="72" r="4" fill="#ffa94d"/>';
+  var FU='<text x="30" y="42" font-size="14" text-anchor="middle" fill="#b5574b" opacity=".85">福</text>';
+  function lt(key,o){
+    o=o||{};var s=document.createElement("span");s.className="lt"+(o.sealed?" sealed":"");
+    s.style.setProperty("--c",COL[key]||COL.cream);
+    var art=o.art,okArt=typeof art==="string"&&art.length<=8000&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(art);
+    s.innerHTML=SVGP+((okArt||o.sealed)?"":FU)+"</svg>";
+    if(okArt){var a=document.createElement("span");a.className="art";a.style.backgroundImage='url("'+art+'")';s.appendChild(a)}
+    return s;
+  }
+
+  /* ---------- 저장소 ---------- */
+  function rpc(fn,a){
+    return fetch(CFG.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key,"Content-Type":"application/json"},body:JSON.stringify(a)})
+      .then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return t?JSON.parse(t):null});
+  }
+  function ld(id){try{return JSON.parse(localStorage.getItem("pd_s_"+id))}catch(e){return null}}
+  function sv(id,o){try{localStorage.setItem("pd_s_"+id,JSON.stringify(o))}catch(e){}}
+  var api={
+    create:function(id,name,key){
+      if(live)return rpc("create_sky",{p_id:id,p_name:name,p_key:key});
+      sv(id,{name:name,key:key,items:[]});return Promise.resolve();
+    },
+    get:function(id){
+      if(live)return rpc("get_sky",{p_id:id});
+      var o=ld(id);if(!o)return Promise.resolve(null);
+      var open=Date.now()>=st.reveal;
+      return Promise.resolve({name:o.name,total:o.items.length,reveal_at:new Date(st.reveal).toISOString(),now:new Date().toISOString(),
+        items:open?o.items.slice(-MAX).map(function(x){return{id:x.id,nick:x.nick,color:x.color,art:x.art}}):[]});
+    },
+    add:function(id,it){
+      if(live)return rpc("add_letter",{p_sky:id,p_nick:it.nick,p_body:it.body,p_color:it.color,p_art:it.art});
+      var o=ld(id);if(!o)return Promise.reject();
+      it.id=Date.now();o.items.push(it);sv(id,o);return Promise.resolve();
+    },
+    read:function(id,key){
+      if(live)return rpc("read_letters",{p_id:id,p_key:key});
+      var o=ld(id);return Promise.resolve(o&&o.key===key&&Date.now()>=st.reveal?o.items.map(function(x){return{id:x.id,body:x.body}}):[]);
+    }
+  };
+
+  /* ---------- 하늘 ---------- */
+  function mk(it,i,isNew,o){
+    o=o||{};
+    var b=document.createElement("button");b.type="button";b.className="ln"+(isNew?" in":"");
+    b.style.left=(1+(i%5)*20+rnd(i+1)*4)+"%";
+    b.style.top=(2+Math.floor(i/5)*18+rnd(i+9)*3)+"%";
+    var l=lt(it.color,{art:it.art,sealed:o.sealed});l.style.animationDelay=(-rnd(i+3)*4)+"s";
+    b.appendChild(l);
+    if(o.deco){b.tabIndex=-1;return b}
+    var n=document.createElement("span");n.className="nm";
+    n.textContent=o.sealed?"🔒":(str(it.nick,8)||"익명");b.appendChild(n);
+    b.setAttribute("aria-label",o.sealed?"공개 전 풍등":(str(it.nick,8)||"익명")+"님의 풍등");
+    b.addEventListener("click",function(){tap(it,o.sealed)});
+    return b;
+  }
+  function render(newIdx){
+    var L=$("#lays");L.textContent="";
+    var lk=locked();
+    if(lk){var n=Math.min(Math.max(st.total,0),MAX);for(var i=0;i<n;i++)L.appendChild(mk({color:"cream"},i,i===newIdx,{sealed:true}))}
+    else st.list.forEach(function(it,i){L.appendChild(mk(it,i,i===newIdx))});
+    $("#badge").textContent="풍등 "+Math.max(st.total,0)+"개"+(lk?"가 기다리는 중":"");
+    var m=$("#msgb");
+    m.style.top="34%";m.style.bottom="auto";m.style.fontSize="15px";
+    if(Math.max(st.total,0)>0)m.textContent="";
+    else m.textContent=st.key?"친구들이 풍등을 띄우면 여기에 나타나요.":"아직 풍등이 없어요. 첫 번째 편지를 띄워 보세요.";
+  }
+  function tip(t){
+    $("#tip").textContent=t;clearTimeout(tip.t);tip.t=setTimeout(function(){$("#tip").textContent=""},4000);
+  }
+  function tap(it,sealed){
+    if(sealed){tip("풍등은 1월 1일에 공개돼요");return}
+    if(st.key){
+      $("#lmTo").textContent=(str(it.nick,8)||"익명")+"님의 편지";
+      $("#lmTx").textContent=st.bodies[it.id]||"편지를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.";
+      $("#lm").hidden=false;
+    }else tip((str(it.nick,8)||"익명")+"님이 풍등을 띄웠어요");
+  }
+  function bodies(){
+    if(!st.key||locked())return;
+    api.read(st.id,st.key).then(function(a){st.bodies={};(a||[]).forEach(function(x){st.bodies[x.id]=str(x.body,300)})},function(){});
+  }
+
+  /* 카운트다운 */
+  function pad(n){return n<10?"0"+n:""+n}
+  function cd(){
+    var ms=st.reveal-(Date.now()+st.off),el=$("#cd");
+    if(ms<=0){
+      clearInterval(st.cdT);el.hidden=true;
+      if(st.id){load(true);burst(innerWidth*.5,innerHeight*.3,3);setTimeout(function(){burst(innerWidth*.25,innerHeight*.25,2)},400);setTimeout(function(){burst(innerWidth*.75,innerHeight*.25,2)},800)}
+      return;
+    }
+    var s=Math.floor(ms/1000),d=Math.floor(s/86400);
+    el.hidden=false;
+    el.textContent="🎆 풍등 공개까지 "+(d?d+"일 ":"")+pad(Math.floor(s%86400/3600))+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60);
+  }
+  function startCd(){clearInterval(st.cdT);cd();if(locked())st.cdT=setInterval(cd,1000)}
+
+  function head(){
+    var has=!!st.id;
+    $("#title").textContent=has?st.name+"님의 하늘":"풍등 하늘 🏮";
+    $("#shr").hidden=!has;
+    if(!has)$("#badge").textContent="편지를 받는 나만의 하늘";
+  }
+  function landing(){
+    clearInterval(st.timer);
+    st.id="";st.name="";st.key="";st.list=[];st.total=-1;st.off=0;st.reveal=test&&!live?0:REVEAL;head();
+    var L=$("#lays");L.textContent="";
+    var ks=Object.keys(COL);
+    for(var i=0;i<8;i++)L.appendChild(mk({color:ks[i%6]},i,false,{deco:true}));
+    var m=$("#msgb");m.style.top="auto";m.style.bottom="6%";m.style.fontSize="14px";
+    m.textContent="1. 이름을 쓰고 내 하늘 만들기 → 2. 링크를 스토리에 올리기 → 3. 친구들이 풍등 편지를 띄워요";
+    startCd();
+  }
+  function showSky(id,name,key){
+    clearInterval(st.timer);
+    st.id=id;st.name=name;st.key=key;st.list=[];st.total=-1;st.bodies={};st.off=0;st.reveal=test&&!live?0:REVEAL;
+    $("#lays").textContent="";head();
+    st.pub=location.href.split("#")[0]+"#s="+id+"&n="+encodeURIComponent(name);
+    startCd();load(true);
+    st.timer=setInterval(function(){if(!document.hidden)load(false)},30000);
+  }
+  function load(first){
+    api.get(st.id).then(function(r){
+      if(!r){if(first){history.replaceState(null,"",location.href.split("#")[0]);landing();tip("찾을 수 없는 하늘이에요")}return}
+      st.name=str(r.name,12);
+      var rv=Date.parse(r.reveal_at),nw=Date.parse(r.now);
+      if(!isNaN(rv))st.reveal=rv;
+      if(!isNaN(nw))st.off=nw-Date.now();
+      head();
+      if(first||r.total!==st.total){
+        st.list=(r.items||[]).slice(-MAX);st.total=r.total;render(-1);bodies();
+        if(locked()&&!st.cdT)startCd();
+      }
+    },function(){tip("하늘을 불러오지 못했어요. 잠시 뒤 다시 시도해요.")});
+  }
+  function route(){
+    var p=new URLSearchParams(location.hash.slice(1)),s=p.get("s");
+    if(s&&/^[a-z0-9]{6,12}$/.test(s)){
+      var k=str(p.get("k"),40);
+      if(k){try{localStorage.setItem("pd_k_"+s,k)}catch(e){}}
+      else{try{k=localStorage.getItem("pd_k_"+s)||""}catch(e){}}
+      showSky(s,str(p.get("n"),12),k);
+    }else landing();
+  }
+  addEventListener("hashchange",route);
+
+  $("#shr").addEventListener("click",function(){
+    if(navigator.share)navigator.share({title:st.name+"님의 하늘",text:"내 하늘에 풍등 편지를 띄워 주세요",url:st.pub}).catch(function(){});
+    else if(navigator.clipboard)navigator.clipboard.writeText(st.pub).then(function(){tip("하늘 링크를 복사했어요")},function(){});
+  });
+
+  /* ---------- 편지쓰기 ---------- */
+  function pal(el,keys,get,set){
+    keys.forEach(function(k,i){
+      var b=document.createElement("button");b.type="button";b.style.setProperty("--c",get(k));b.setAttribute("aria-label",k);
+      b.setAttribute("aria-pressed",i===0?"true":"false");
+      b.addEventListener("click",function(){set(k);el.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")})});
+      el.appendChild(b);
+    });
+  }
+  var pv=$("#cvw");
+  pv.insertAdjacentHTML("afterbegin",SVGP+"</svg>");
+  pv.style.setProperty("--c",COL.cream);
+  pal($("#palC"),Object.keys(COL),function(k){return COL[k]},function(k){st.color=k;pv.style.setProperty("--c",COL[k])});
+  pal($("#palP"),PEN,function(k){return k},function(k){st.pen=k});
+  $("#wb").addEventListener("input",function(){$("#wc").textContent=$("#wb").value.length});
+
+  var cv=$("#cv"),cx=cv.getContext("2d"),down=false,dirty=false;
+  cx.lineCap="round";cx.lineJoin="round";cx.lineWidth=4;
+  function pt(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
+  cv.addEventListener("pointerdown",function(e){down=true;dirty=true;cv.setPointerCapture(e.pointerId);var p=pt(e);cx.strokeStyle=st.pen;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x+.1,p.y);cx.stroke();e.preventDefault()});
+  cv.addEventListener("pointermove",function(e){if(!down)return;var p=pt(e);cx.lineTo(p.x,p.y);cx.stroke()});
+  ["pointerup","pointercancel"].forEach(function(n){cv.addEventListener(n,function(){down=false})});
+  $("#clr").addEventListener("click",function(){cx.clearRect(0,0,cv.width,cv.height);dirty=false});
+
+  $("#b1").addEventListener("click",function(){
+    if(!st.id){tip("편지를 쓰려면 친구의 하늘 링크가 필요해요. 먼저 나도 편지받기로 내 하늘을 만들어 보세요");return}
+    $("#wTo").textContent=st.name+"님에게 보내는 편지예요.";
+    $("#werr").textContent="";$("#wm").hidden=false;
+  });
+  $("#send").addEventListener("click",function(){
+    var e=$("#werr"),body=$("#wb").value.trim(),last=0;
+    if(!body){e.textContent="편지 내용을 입력해 주세요.";$("#wb").focus();return}
+    try{last=+localStorage.getItem("pd_last")||0}catch(x){}
+    if(Date.now()-last<20000){e.textContent="잠시 뒤에 다시 띄울 수 있어요.";return}
+    var art=dirty?cv.toDataURL("image/png"):null;
+    if(art&&art.length>8000){e.textContent="그림이 너무 복잡해요. 지우고 간단히 그려 주세요.";return}
+    var it={nick:$("#wn").value.trim()||"익명",body:body,color:st.color,art:art};
+    e.textContent="";
+    api.add(st.id,it).then(function(){
+      try{localStorage.setItem("pd_last",String(Date.now()))}catch(x){}
+      st.list.push({id:it.id||Date.now(),nick:it.nick,color:it.color,art:it.art});
+      if(st.list.length>MAX)st.list.shift();
+      st.total=Math.max(st.total,0)+1;
+      render(Math.min(st.total,MAX)-1);
+      $("#wm").hidden=true;$("#wb").value="";$("#wc").textContent="0";
+      cx.clearRect(0,0,cv.width,cv.height);dirty=false;
+      burst(innerWidth*.5,innerHeight*.35,3);
+      tip(locked()?"풍등을 띄웠어요! 1월 1일에 공개돼요":"풍등을 띄웠어요!");
+    },function(){e.textContent="풍등을 띄우지 못했어요. 잠시 뒤 다시 시도해요."});
+  });
+
+  /* ---------- 나도 편지받기 ---------- */
+  $("#b2").addEventListener("click",function(){$("#cerr").textContent="";$("#cm").hidden=false;$("#mn").focus()});
+  $("#mk").addEventListener("click",function(){
+    var n=$("#mn").value.trim();
+    if(!n){$("#cerr").textContent="이름을 입력해 주세요.";return}
+    var id=rid(),key=rid()+rid();
+    api.create(id,n,key).then(function(){
+      try{localStorage.setItem("pd_k_"+id,key)}catch(e){}
+      var base=location.href.split("#")[0];
+      st.pub=base+"#s="+id+"&n="+encodeURIComponent(n);st.own=st.pub+"&k="+key;
+      $("#pubL").value=st.pub;$("#ownL").value=st.own;
+      $("#cm").hidden=true;$("#rm").hidden=false;$("#mn").value="";
+      burst(innerWidth*.5,innerHeight*.3,3);
+    },function(){$("#cerr").textContent="하늘을 만들지 못했어요. 잠시 뒤 다시 시도해요."});
+  });
+  $("#cpP").addEventListener("click",function(){copy($("#pubL").value,$("#cpP"))});
+  $("#cpO").addEventListener("click",function(){copy($("#ownL").value,$("#cpO"))});
+  $("#goSky").addEventListener("click",function(){$("#rm").hidden=true;location.hash=st.own.split("#")[1]});
+
+  route();
+
+  /* ---------- 폭죽 ---------- */
+  var fx=$("#fx"),ctx=fx.getContext("2d"),parts=[],run=false,dpr=Math.min(devicePixelRatio||1,2);
+  function size(){fx.width=innerWidth*dpr;fx.height=innerHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  size();addEventListener("resize",size);
+  var FW=["#f0a79b","#f0d28c","#fbf4e2","#ffffff","#efc08e","#b9d4e8"];
+  function burst(x,y,n){
+    if(reduce)return;
+    for(var k=0;k<(n||1);k++){
+      var cx0=x+(k?(Math.random()-.5)*180:0),cy0=y+(k?(Math.random()-.5)*110:0),col=FW[Math.floor(Math.random()*FW.length)];
+      for(var i=0;i<40;i++){var a=Math.PI*2*i/40,sp=2+Math.random()*3.4;parts.push({x:cx0,y:cy0,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,c:Math.random()<.7?col:"#fff"})}
+    }
+    if(!run){run=true;requestAnimationFrame(tick)}
+  }
+  function tick(){
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    for(var i=parts.length-1;i>=0;i--){
+      var p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.985;p.l-=.015;
+      if(p.l<=0){parts.splice(i,1);continue}
+      ctx.globalAlpha=p.l;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2.4,0,6.283);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    if(parts.length)requestAnimationFrame(tick);else{run=false;ctx.clearRect(0,0,innerWidth,innerHeight)}
+  }
+})();
+</script>
+</body>
+</html>
